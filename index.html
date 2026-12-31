@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>한판 하자</title>
-<meta name="claude:search" content="여럿이 각자 폰으로 들어와 함께 하는 파티게임 모음. 네 생물 카드로 종을 치는 FLC, 구름 위 석궁 대결 하늘의 활잡이, 5초 안에 세 개 말하는 5초준다, 같은 기호끼리 겨루는 블리츠가 있다. 방 번호로 모이고 세로 화면으로 한다.">
+<meta name="claude:search" content="여럿이 각자 폰으로 들어와 함께 하는 파티게임 모음. 네 생물 카드로 종을 치는 FLC, 구름 위 석궁 대결 하늘의 활잡이, 5초 안에 세 개 말하는 5초준다, 같은 기호끼리 겨루는 블리츠, 단어를 빨리 치는 초성게임이 있다. 방 번호로 모이고 세로 화면으로 한다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <style>
@@ -16,7 +16,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #0003}
 button:disabled{opacity:.45}
 button.s{background:#ffffff24;color:inherit;box-shadow:none}
 button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
-input{background:#fff;color:var(--ink);min-height:48px;padding:0 14px;width:100%}
+input{-webkit-user-select:text;user-select:text;background:#fff;color:var(--ink);min-height:48px;padding:0 14px;width:100%}
 #app{height:100%;overflow:hidden;position:relative}
 .v{height:100%;max-width:560px;margin:auto;display:flex;flex-direction:column;padding:16px;gap:12px}
 .row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row>.f{flex:none}
@@ -37,7 +37,7 @@ input{background:#fff;color:var(--ink);min-height:48px;padding:0 14px;width:100%
 .gs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .gc{height:118px;padding:12px;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:4px;text-align:left;position:relative;overflow:hidden;box-shadow:none;border-radius:18px}
 .gc h2{font-size:23px;position:relative}.gc small{font-weight:600;font-size:13px;position:relative}.gc svg{position:absolute;right:-8px;bottom:-14px;height:88px}
-.gc.on{outline:4px solid #fff;outline-offset:-4px}
+.gc:last-child:nth-child(odd){grid-column:1/-1;height:88px}.gc:last-child svg{height:74px;right:8px;bottom:-6px}.gc.on{outline:4px solid #fff;outline-offset:-4px}
 .how{background:var(--deep);border-radius:16px;padding:12px 14px;font-size:15px}
 /* FLC */
 .seats{display:grid;gap:8px 6px;justify-content:center;flex:1;align-content:center}
@@ -70,6 +70,10 @@ input{background:#fff;color:var(--ink);min-height:48px;padding:0 14px;width:100%
 .obj{min-height:92px;font-size:30px;font-family:'Black Han Sans',sans-serif;font-weight:400;background:#1a1a1a!important;color:#fff!important}
 .vt{display:grid;grid-template-columns:1fr 1fr;gap:12px}.vt button{height:130px;font-size:26px}.vt .no{background:#d3222f!important;color:#fff!important}
 .sb{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-weight:700;font-size:15px}.sb .t{text-decoration:underline;text-underline-offset:4px}
+/* 초성 */
+.cho{background:#4636c4;color:#fff}.cho .v{gap:10px}.cho .f,.cho .vt button:first-child{background:#c8f250;color:#1a1450}.cho .bar{color:#c8f250}.cho #chQ{display:grid;gap:8px}.cho .q h1{font-size:34px}.cho .q{gap:8px}.cho .vt button{height:72px}
+.ch{display:flex;justify-content:center;gap:10px}.ch i{font:400 clamp(48px,16vw,76px)/1.35 'Black Han Sans',sans-serif;background:#fff;color:#1a1450;border-radius:18px;min-width:1.35em;text-align:center}
+#chL p{display:flex;gap:10px;align-items:center;margin:0 0 6px;padding:8px 12px;border-radius:12px;background:#ffffff1f}#chL span{flex:1;font-weight:700;font-size:18px}#chL em{font-style:normal;font-size:14px;opacity:.8}#chL .y{background:#c8f250;color:#1a1450}
 /* 블리츠 */
 .blz{background:#f0476a;color:#fff}.blz .seats{align-content:start}
 .bc{background:var(--paper);color:#2a1118;border-radius:12px;padding:7px 5px;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:15px;font-weight:700;line-height:1.15;word-break:keep-all}.bc svg{height:42px;width:42px}
