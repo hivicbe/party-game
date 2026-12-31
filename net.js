@@ -1,5 +1,5 @@
 // Supabase 프로젝트의 주소와 공개용 키. secret, service_role 키는 넣지 않는다.
-const SUPABASE_URL='https://qozvolzifccldmzrpzdw.supabase.co',SUPABASE_KEY='sb_publishable_1loPwe-YSlRgLmakzF8usQ_HBAuKiOM';
+const SUPABASE_URL='https://vjflyqwrucfrulrqfkbk.supabase.co',SUPABASE_KEY='sb_publishable_ulvruYO8A3vyQp-IOHvd_g_IhnjqgXR';
 // 로그인 없는 웹 배포용 접속. Supabase 실시간 방송으로 서로의 상태를 주고받는다.
 // 무료 요금제의 초당 메시지 한도를 아끼려고, 바뀔 때만 전체를 보내고 평소엔 4초마다 짧은 신호만 보낸다.
 window.WEB=true;
