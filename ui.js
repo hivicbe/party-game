@@ -29,14 +29,16 @@ const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 function speak(t){try{const s=self.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=1.25;s.speak(u)}catch(e){}}
 function fx(){if(!S||S.ph!=='play')return;const g=S.G,p=mi();
  if(S.g==='flc'){if(g.p==='ring'){tone(1568,.7,'sine',.4);tone(2093,.6,'sine',.2);buzz(60)}else if(g.p==='res')g.r.ok?[660,880,1100].forEach((f,i)=>tone(f,.15,'triangle',.25,i*.09)):tone(150,.4,'sawtooth',.2);else tone(300,.05,'square',.06)}
- if(S.g==='sky'){if(g.p==='word'){if(dsp||g.nd){speak(g.w);tone(620,.07,'square',.08)}}if(g.p==='hit'||(g.p==='res'&&g.m==='s')){tone(200,.25,'sawtooth',.25);buzz(80)}}
+ if(S.g==='sky'){if(g.p==='word'){if(dsp||(g.nd&&g.d.includes(p))){speak(g.w);tone(620,.07,'square',.08)}}if(g.p==='hit'||(g.p==='res'&&g.m==='s')){tone(200,.25,'sawtooth',.25);buzz(80)}}
+ if(S.g==='sky'&&g.p==='won')[660,880,1100].forEach((f,i)=>tone(f,.18,'triangle',.25,i*.1));if(S.g==='sky'&&g.p==='vs'&&g.d.includes(p))buzz([80,40,80]);
  if(S.g==='five'){if(g.p==='go')for(let i=0;i<5;i++)tone(i===4?900:620,.07,'square',.12,i);if(g.p==='res')g.r.ok?tone(880,.3):tone(140,.5,'sawtooth',.2);if(g.p==='vote'){tone(420,.2);buzz(80)}}
  if(S.g==='blitz'){if(g.p==='duel'){tone(990,.1);tone(1320,.2,'triangle',.3,.1);if(g.du.includes(p))buzz([80,40,80])}if(g.p==='ok')tone(760,.2)}}
 /* 화면 */
 const bar=()=>`<div class="bar"><i data-t></i></div>`;
 const top_=t=>`<div class="top"><b>${t}</b>${host?'<button class="s" data-a="stop">끝내기</button>':'<button class="s" data-a="leave">나가기</button>'}</div>`;
-const NAME={flc:'FLC',sky:'하늘의 활잡이',five:'5초준다',blitz:'블리츠'},CNT={flc:'2~8명',sky:'2명',five:'2~10명',blitz:'3~6명'};
-function how(){const o=S.o;return{flc:`차례가 되면 내 카드 더미를 눌러 뒤집어요. <b>같은 생물이 정확히 ${o.flc==='x'?10:5}</b>이면 먼저 종! 잘못 치면 살아 있는 모두에게 1장씩 줘요.${o.flc==='x'?' 150번 뒤집으면 카드 많은 사람이 이겨요.':''}`,sky:o.sky==='r'?'가운데 화면이 부르는 말을 듣다가 진짜 <b>“발사!”</b>에 먼저 쏘면 1점. 다른 말에 쏘면 상대가 1점. 3점 먼저.':'“발사!”가 나오기 전에 장전, 발사, 방어 중 하나를 몰래 골라요. 장전하는 상대를 쏘면 1점, 3점 먼저. 방어는 연속 2번까지.',five:'주제를 보고 5초 안에 3가지를 말해요. 하나 말할 때마다 화면 터치. 이상하면 다른 사람이 <b>이의!</b>를 눌러 투표해요.',blitz:'차례대로 카드를 뒤집다가 기호가 같은 두 사람이 나오면 대결! <b>상대 카드의 주제</b>에 맞는 걸 먼저 말하고 화면을 눌러요.'}[S.g]}
+const NAME={flc:'FLC',sky:'하늘의 활잡이',five:'5초준다',blitz:'블리츠'},CNT={flc:'2~8명',sky:'2~8명',five:'2~10명',blitz:'3~6명'};
+const TN=()=>S.P.length>2?` <b>${S.P.length}명 토너먼트</b>로 두 명씩 겨뤄요.`:' 3명부터 토너먼트예요.';
+function how(){const o=S.o;return{flc:`차례가 되면 내 카드 더미를 눌러 뒤집어요. <b>같은 생물이 정확히 ${o.flc==='x'?10:5}</b>이면 먼저 종! 잘못 치면 살아 있는 모두에게 1장씩 줘요.${o.flc==='x'?' 150번 뒤집으면 카드 많은 사람이 이겨요.':''}`,sky:o.sky==='r'?'가운데 화면이 부르는 말을 듣다가 진짜 <b>“발사!”</b>에 먼저 쏘면 1점. 다른 말에 쏘면 상대가 1점. 3점 먼저.'+TN():'<b>3, 2, 1, 발사!</b> 전에 장전, 발사, 방어 중 하나를 몰래 골라요. 장전하는 상대를 쏘면 1점, 3점 먼저. 방어는 연속으로 못 써요.'+TN(),five:'주제를 보고 5초 안에 3가지를 말해요. 하나 말할 때마다 화면 터치. 이상하면 다른 사람이 <b>이의!</b>를 눌러 투표해요.',blitz:'차례대로 카드를 뒤집다가 기호가 같은 두 사람이 나오면 대결! <b>상대 카드의 주제</b>에 맞는 걸 먼저 말하고 화면을 눌러요.'}[S.g]}
 function home(){const pics=['A','F','K','P'].map((c,i)=>card(c,'',`transform:translate(-50%,-50%) translateX(${(i-1.5)*50}%) rotate(${(i-1.5)*9}deg) translateY(${Math.abs(i-1.5)*5}%)`)).join('');
  const rs=root?root.peers().filter(p=>p.presence&&p.presence.rm&&!p.sameTab).map(p=>p.presence.rm):[];
  return`<div class="v sc"><h1 style="font-size:46px;text-align:center">한판 하자</h1><div class="fan">${pics}</div>
@@ -68,16 +70,22 @@ function vFlc(){const g=S.G,m=mi(),n=S.P.length,L=[];for(let k=1;k<=n;k++){const
  <div class="ms">${ms}</div>${m<0?'':`<button class="bell" data-g="ring" aria-label="종 치기" ${g.out[m]?'disabled':''}>${BELL}</button><div class="mine"><div class="seat" style="--h:138px">${my?card(my,`k${m}_${g.o[m].length}`):'<div class="slot"></div>'}</div><button class="deck ${g.t===m&&g.p==='turn'&&g.k[m]?'go':''}" data-g="flip" ${g.out[m]?'disabled':''}>${g.out[m]?'탈락':`내 카드<br>${g.k[m].length}장`}</button></div>`}</div>`}
 const dots=(n,a=3,c='y')=>`<div class="dots">${Array.from({length:a},(_,i)=>`<i class="${i<n?c:''}"></i>`).join('')}</div>`;
 let myPick='',pickN='';
-function skyRes(g){const r=g.r;if(g.m==='r')return r.foul?`<h1>헛발!</h1><div>${nm(1-r.w)}가 가짜 말에 쐈어요.<br>${nm(r.w)} 1점</div>`:`<h1>${nm(r.w)} 명중!</h1><div>${(r.t/1000).toFixed(2)}초${r.t2?` · 상대 ${(r.t2/1000).toFixed(2)}초`:''}</div>`;
- return`<div class="row" style="gap:24px;font-size:20px;font-weight:700">${[0,1].map(i=>`<div>${IC[r.c[i]].replace('<svg','<svg width="84"')}<br>${nm(i)}<br>${ACT[r.c[i]]}</div>`).join('')}</div><h1 style="font-size:clamp(34px,11vmin,90px)">${r.w>=0?nm(r.w)+' 명중!':r.c==='FF'?'화살끼리 쨍!':r.c.includes('F')?'막았다!':'아무 일 없음'}</h1>`}
-function vSky(){const g=S.G,m=mi(),show=dsp||m<0||g.nd||m>1;
- const word=g.p==='word'||(g.p==='hit'&&g.w)?`<div class="w">${esc(g.w.replace('!',''))}!</div>`:g.p==='ready'?`<h1 style="font-size:clamp(40px,12vmin,120px)">준비</h1>`:'';
- const sc=`<div class="duel hd">${[0,1].map(i=>`<div>${nm(i)}${dots(g.sc[i])}</div>`).join('')}</div>`;
- if(m<0||dsp||m>1)return`<div class="sky" style="height:100%;position:relative;overflow:hidden">${CLOUDS}${sc}<div class="big">${g.p==='res'?skyRes(g):word}</div></div>`;
+const sn=i=>nm(S.G.d[i]);
+function skyRes(g){const r=g.r;if(g.m==='r')return r.foul?`<h1>헛발!</h1><div>${sn(1-r.w)}가 가짜 말에 쐈어요.<br>${sn(r.w)} 1점</div>`:`<h1>${sn(r.w)} 명중!</h1><div>${(r.t/1000).toFixed(2)}초${r.t2?` · 상대 ${(r.t2/1000).toFixed(2)}초`:''}</div>`;
+ return`<div class="row" style="gap:24px;font-size:20px;font-weight:700">${[0,1].map(i=>`<div>${IC[r.c[i]].replace('<svg','<svg width="84"')}<br>${sn(i)}<br>${ACT[r.c[i]]}</div>`).join('')}</div><h1 style="font-size:clamp(34px,11vmin,90px)">${r.w>=0?sn(r.w)+' 명중!':r.c==='FF'?'화살끼리 쨍!':r.c.includes('F')?'막았다!':'아무 일 없음'}</h1>`}
+function bracket(g){return`<div class="br">${g.rs.map((r,k)=>{const n=r.reduce((a,m)=>a+(m[1]<0?1:2),0),cur=k===g.rs.length-1;return!cur&&!dsp?'':`<section><b>${RN(n)}</b>${r.map((m,j)=>`<p class="${cur&&j===g.mi?'now':''}">${m[1]<0?`<span>${nm(m[0])}</span><em>부전승</em>`:[0,1].map(i=>`<span class="${m[2]<0?'':m[2]===m[i]?'win':'lose'}">${nm(m[i])}</span>`).join('<em>대</em>')}</p>`).join('')}</section>`}).join('')}</div>`}
+function vSky(){const g=S.G,me_=mi(),m=dsp?-1:g.d.indexOf(me_);
+ const word=g.p==='word'||(g.p==='hit'&&g.w)?`<div class="w">${esc(g.w.replace('!',''))}${g.m==='s'&&!g.real?'':'!'}</div>`:g.p==='ready'?`<h1 style="font-size:clamp(40px,12vmin,120px)">준비</h1>`:'';
+ const wrap=(b,t)=>`<div class="sky" style="height:100%;position:relative;overflow:hidden">${CLOUDS}${b}</div>`,title=(g.m==='r'?'반응속도':'심리전')+(g.tn?' 토너먼트':'');
+ const top=dsp?'':`<div class="v" style="position:absolute;inset:0;margin:auto;z-index:6;height:auto;bottom:auto">${top_(title)}</div>`;
+ if(g.p==='vs')return wrap(`${top}<div class="big"><h1 style="font-size:clamp(34px,10vmin,96px)">${sn(0)} 대 ${sn(1)}</h1><div>${m>=0?'네 차례야! 석궁을 들어':'곧 시작해요'}</div>${bracket(g)}</div>`);
+ if(g.p==='won')return wrap(`${top}<div class="big"><h1>${sn(g.r.w)} 승리!</h1>${bracket(g)}</div>`);
+ const sc=`<div class="duel hd" style="${dsp?'':'top:84px'}">${[0,1].map(i=>`<div>${sn(i)}${dots(g.sc[i])}</div>`).join('')}</div>`;
+ if(m<0)return wrap(`${top}${sc}<div class="big">${g.p==='res'?skyRes(g):word}</div>`);
  if(g.p==='ready'&&S.q!==pickN){pickN=S.q;myPick=''}
  const inner=g.p==='res'?`<div class="q">${skyRes(g)}</div>`:g.m==='r'?`<button class="shoot" data-g="shoot" aria-label="쏘기">${BOW(g.p!=='hit')}</button><div class="ms">${g.p==='ready'?'석궁을 들고 기다려요':'“발사!”에만 화면을 눌러 쏴요'}</div>`:
- `<div class="row"><div><b>내 화살</b>${dots(g.am[m])}</div><div><b>${nm(1-m)} 화살</b>${dots(g.am[1-m])}</div></div><div class="cs">${[['L','다음에 쏠 화살 1개'],['F',g.am[m]?'화살 1개 사용':'화살이 없어요'],['D',g.df[m]>1?'연속 2번 막아서 쉬어야 해요':'화살을 막아요']].map(([c,t])=>`<button class="${myPick===c?'on':''}" data-g="pick" data-x="${c}" ${(c==='F'&&!g.am[m])||(c==='D'&&g.df[m]>1)?'disabled':''}>${IC[c]}<span style="text-align:left">${ACT[c]}<small>${t}</small></span></button>`).join('')}</div>`;
- return`<div class="sky" style="height:100%;position:relative;overflow:hidden">${CLOUDS}<div class="v">${top_(g.m==='r'?'반응속도':'심리전')}<div class="row"><div><b>${nm(m)} (나)</b>${dots(g.sc[m])}</div><div><b>${nm(1-m)}</b>${dots(g.sc[1-m])}</div></div>${g.nd&&g.p!=='res'?`<div style="height:110px;display:grid;place-items:center">${word.replace('class="w','style="font-size:72px" class="w')}</div>`:''}${inner}</div></div>`}
+ `<div class="row"><div><b>내 화살</b>${dots(g.am[m])}</div><div><b>${sn(1-m)} 화살</b>${dots(g.am[1-m])}</div></div><div class="cs">${[['L','다음에 쏠 화살 1개'],['F',g.am[m]?'화살 1개 사용':'화살이 없어요'],['D',g.df[m]?'연속으로는 못 막아요':'화살을 막아요']].map(([c,t])=>`<button class="${myPick===c?'on':''}" data-g="pick" data-x="${c}" ${(c==='F'&&!g.am[m])||(c==='D'&&g.df[m])?'disabled':''}>${IC[c]}<span style="text-align:left">${ACT[c]}<small>${t}</small></span></button>`).join('')}</div>`;
+ return wrap(`<div class="v">${top_(title)}<div class="row"><div><b>${sn(m)} (나)</b>${dots(g.sc[m])}</div><div><b>${sn(1-m)}</b>${dots(g.sc[1-m])}</div></div>${g.nd&&g.p!=='res'?`<div style="height:110px;display:grid;place-items:center">${word.replace('class="w','style="font-size:72px" class="w')}</div>`:''}${inner}</div>`)}
 const board=(t=-1)=>`<div class="sb">${S.P.map((p,i)=>`<span class="${i===t?'t':''}" style="${p.x?'opacity:.4':''}">${esc(p.n)} ${S.G.sc[i]}</span>`).join('')}</div>`;
 function voteV(who,q){const g=S.G,m=mi(),v=g.v[m];return`<div class="q"><h1>이의!</h1><div style="font-size:19px">${nm(g.ob)}: “${nm(who)} 답, 이상한데?”<br><b>${esc(q)}</b><br>불인정이 더 많으면 무효, 동점이면 인정</div></div>${m>=0&&v===null?`<div class="vt"><button data-g="vote" data-x="1">인정</button><button class="no" data-g="vote" data-x="0">불인정</button></div>`:`<div class="ms">인정 ${g.v.filter(x=>x===1).length} · 불인정 ${g.v.filter(x=>x===0).length}</div>`}`}
 function vFive(){const g=S.G,m=mi(),mine=g.t===m,q=(FIVE[g.k]||'')+' 3가지';let b='';
@@ -96,7 +104,7 @@ function vBlitz(){const g=S.G,m=mi(),du=g.du&&g.du.includes(m),opp=du?g.du[g.du[
  if(g.p==='res')b=`<div class="ms pop" style="font-size:26px">${g.r.w<0?'시간 끝! 두 카드 모두 버려요':nm(g.r.w)+' 카드 획득! +1'}</div>`;
  if(g.p==='vote')b=voteV(g.w,cat(g.du[0]===g.w?g.du[1]:g.du[0]));
  return`<div class="blz" style="height:100%"><div class="v">${top_(`블리츠 · 남은 카드 ${g.dk.length}`)}${bar()}${g.wl?`<div class="wl">짝꿍 ${sym(g.wl[0]).replace('#111','#fff')} = ${sym(g.wl[1]).replace('#111','#fff')}</div>`:''}<div class="seats" style="grid-template-columns:repeat(${n<=4?2:3},minmax(0,170px))">${S.P.map((_,i)=>seat(i)).join('')}</div>${b}</div></div>`}
-function vEnd(){const u=S.g==='flc'?'장':'점';return`<div class="end" style="height:100%"><div class="v"><h1 style="font-size:44px">${nm(S.rank[0][0])} 승리!</h1><div class="sc" style="flex:1;display:grid;gap:8px;align-content:start">${S.rank.map(([i,s],k)=>`<div class="rk">${k+1}위<b>${nm(i)}</b>${S.g==='flc'&&!s?'탈락':Number(s)+u}</div>`).join('')}</div>${host?'<button data-a="again">한 판 더</button><button class="s" data-a="lobby">다른 게임 고르기</button>':'<div class="ms">방장이 다음 판을 고르는 중</div>'}<button class="s" data-a="leave">나가기</button></div></div>`}
+function vEnd(){const u=S.g==='flc'?'장':'점';return`<div class="end" style="height:100%"><div class="v"><h1 style="font-size:44px">${S.rank[0][1]==='중단'?'여기까지!':nm(S.rank[0][0])+(S.rank[0][1]==='우승'?' 우승!':' 승리!')}</h1><div class="sc" style="flex:1;display:grid;gap:8px;align-content:start">${S.rank.map(([i,s],k)=>`<div class="rk">${typeof s==='string'?'':k+1+'위'}<b>${nm(i)}</b>${typeof s==='string'?esc(s==='중단'?'남아 있음':s):S.g==='flc'&&!s?'탈락':Number(s)+u}</div>`).join('')}</div>${host?'<button data-a="again">한 판 더</button><button class="s" data-a="lobby">다른 게임 고르기</button>':'<div class="ms">방장이 다음 판을 고르는 중</div>'}<button class="s" data-a="leave">나가기</button></div></div>`}
 let lastH='',lastC='';
 function render(){let h;if(!S)h=room?'<div class="v"><div class="big"><h1 style="font-size:36px">방에 들어가는 중</h1><button class="s" data-a="leave">나가기</button></div></div>':home();
  else if(S.ph==='lobby')h=dsp?`<div class="sky" style="height:100%;position:relative;overflow:hidden">${CLOUDS}<div class="big"><h1>하늘의 활잡이</h1><div style="font-size:22px">가운데 화면으로 연결됐어요. 방 번호 ${esc(code)}</div><button data-a="undsp">선수로 돌아가기</button></div></div>`:lobby();
@@ -112,7 +120,7 @@ const DO={async link(){const u=location.origin+location.pathname+'?r='+code;try{
  bot:addBot,rm(x){S.P.splice(+x,1);S.P.forEach((p,i)=>p.c=i);dirty()},game(x){S.g=x;dirty()},opt(x,k){S.o[k]=k==='rd'?+x:x;dirty()},nd(){S.o.nd=!S.o.nd;dirty()},
  dsp(){dsp=true;document.body.classList.add('dsp');if(S)room.presence({d:1});if(host)roster(ppl());speak('준비');render()},undsp(){dsp=false;document.body.classList.remove('dsp');room.presence({d:null});if(host)roster(ppl());render()},
  start(){if(!problem())begin()},again(){problem()?DO.lobby():begin()},lobby(){S.ph='lobby';S.G=null;H.bots=[];H.dl=0;if(room)roster(ppl());dirty()},
- stop(){if(S.ph!=='play')return;S.g==='flc'?G.flc.over():finish(byScore())}};
+ stop(){if(S.ph!=='play')return;G[S.g].over?G[S.g].over():finish(byScore())}};
 const HO=['bot','rm','game','opt','nd','start','again','lobby','stop'];
 addEventListener('click',e=>{wake();const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;if(HO.includes(a)&&!host)return;DO[a](b.dataset.x,b.dataset.k)});
 addEventListener('pointerdown',e=>{wake();const b=e.target.closest('[data-g]');if(!b||b.disabled||!S||S.ph!=='play')return;e.preventDefault();const g=S.G,t=Math.round(el()),a=b.dataset.g;buzz(15);

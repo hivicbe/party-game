@@ -35,7 +35,7 @@ const R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)],rnd=(a,b)=>a+Math.
 const shuf=a=>{a=[...a];for(let i=a.length;i-->1;){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const kind=c=>Math.floor((c.charCodeAt(0)-65)/5),num=c=>(c.charCodeAt(0)-65)%5+1;
 let S=null,H={};
-const RULE={flc:{min:2,max:8},sky:{min:2,max:2},five:{min:2,max:10},blitz:{min:3,max:6}};
+const RULE={flc:{min:2,max:8},sky:{min:2,max:8},five:{min:2,max:10},blitz:{min:3,max:6}};
 function phase(p,ms){S.G.p=p;S.q++;S.d=Math.round(ms);H.dl=Date.now()+ms;H.bots=[];dirty()}
 function later(ms,f){const q=S.q;H.bots.push({at:Date.now()+ms,f:()=>S.q===q&&f()})}
 function finish(rank){S.ph='end';S.rank=rank;S.q++;H.dl=0;H.bots=[];dirty()}
@@ -76,28 +76,44 @@ G.flc={
  over(){const g=S.G;finish(g.k.map((k,i)=>[i,k.length+(g.out[i]?0:g.o[i].length)]).sort((a,b)=>g.out[a[0]]-g.out[b[0]]||b[1]-a[1]))}};
 
 /* ---------- 하늘의 활잡이 ---------- */
+// d: 지금 겨루는 두 사람의 번호. sc, am, df, r.w는 d의 자리(0, 1) 기준이다.
+// rs: 토너먼트 라운드 목록. 경기 하나는 [a, b, 이긴 사람]이고, b가 -1이면 부전승이다.
+const RN=n=>n<=2?'결승':n<=4?'준결승':'8강';
 G.sky={
- start(){S.G={m:S.o.sky,sc:[0,0],w:'',real:0,r:null,am:[0,0],df:[0,0],nd:S.D?0:1};H.pk=[];this.round()},
- round(){const g=S.G;if(Math.max(...g.sc)>=3)return finish(byScore());g.w='';g.real=0;g.r=null;H.pk=[];H.left=g.m==='s'?1+R(3):1+R(6);H.rg=[];phase('ready',g.m==='s'?1300:2000)},
- bots(){const g=S.G;for(const i of[0,1])if(isBot(i)){
-  if(g.m==='r'){if(g.p==='word'&&g.real){const t=rnd(420,850);later(t,()=>this.act(i,'shoot',{s:'real',t}))}else if(g.p==='word'&&Math.random()<.05)later(400,()=>this.act(i,'shoot',{s:'no'}))}
-  else if(!H.pk[i])H.pk[i]=g.am[i]?pick(['F','F','D','L']):g.df[i]<2&&g.am[1-i]?pick(['L','D','D']):'L'}},
- word(){const g=S.G;if(H.left-->0){let w;do w=pick(DECOY);while(w===H.lw);H.lw=g.w=w;g.real=0;phase('word',rnd(1000,1500))}else{g.w='발사!';g.real=1;phase('word',g.m==='s'?450:3500)}this.bots()},
- act(p,a,x={}){const g=S.G;if(p>1)return;
-  if(g.m==='s'){if(a==='pick'&&'LFD'.includes(x.c)&&['ready','gap','word'].includes(g.p))H.pk[p]=x.c;return}
+ start(){const n=S.P.length;S.G={m:S.o.sky,tn:n>2?1:0,rs:[],mi:-1,d:[0,1],sc:[0,0],w:'',real:0,r:null,am:[0,0],df:[0,0],nd:S.D?0:1};H.pk=[];this.draw(n>2?shuf(S.P.map((_,i)=>i)):[0,1]);this.match()},
+ draw(L){const r=[];for(let i=0;i<L.length;i+=2)r.push(i+1<L.length?[L[i],L[i+1],-1]:[L[i],-1,L[i]]);S.G.rs.push(r);S.G.mi=-1},
+ // 다음 경기로. 부전승한 사람은 다음 라운드 맨 앞에 세워서 연달아 쉬지 않게 한다
+ match(){const g=S.G;for(;;){const r=g.rs[g.rs.length-1];g.mi++;
+   if(g.mi>=r.length){if(r.length===1)return this.over();this.draw([...r.filter(m=>m[1]<0),...r.filter(m=>m[1]>=0)].map(m=>m[2]));continue}
+   const m=r[g.mi];if(m[1]<0)continue;if(!on(m[0])||!on(m[1])){m[2]=on(m[0])?m[0]:m[1];continue}
+   g.d=[m[0],m[1]];g.sc=[0,0];g.am=[0,0];g.df=[0,0];g.r=null;g.w='';g.real=0;return g.tn?phase('vs',5000):this.round()}},
+ won(s){const g=S.G;g.rs[g.rs.length-1][g.mi][2]=g.d[s];if(g.tn){g.r={w:s};g.w='';phase('won',3200)}else this.over()},
+ over(){const g=S.G;if(!g.tn)return finish(byScore());const R=[],last=g.rs[g.rs.length-1],fin=last.length===1&&last[0][2]>=0;
+  const out=new Set();[...g.rs].reverse().forEach(r=>{const n=r.reduce((a,m)=>a+(m[1]<0?1:2),0);r.forEach(m=>{if(m[1]>=0&&m[2]>=0){const l=m[0]===m[2]?m[1]:m[0];out.add(l);R.push([l,n<=2?'준우승':RN(n)+' 탈락'])}})});
+  const live=S.P.map((_,i)=>i).filter(i=>!out.has(i));finish([...live.map(i=>[i,fin?'우승':'중단']),...R])},
+ round(){const g=S.G;for(const s of[0,1])if(g.sc[s]>=3)return this.won(s);g.w='';g.real=0;g.r=null;H.pk=[];H.left=g.m==='s'?3:1+R(6);H.rg=[];phase('ready',g.m==='s'?1500:2000)},
+ bots(){const g=S.G;for(const i of[0,1])if(isBot(g.d[i])){const p=g.d[i];
+  if(g.m==='r'){if(g.p==='word'&&g.real){const t=rnd(420,850);later(t,()=>this.act(p,'shoot',{s:'real',t}))}else if(g.p==='word'&&Math.random()<.05)later(400,()=>this.act(p,'shoot',{s:'no'}))}
+  else if(!H.pk[i])H.pk[i]=g.am[i]?pick(['F','F','D','L']):g.am[1-i]?pick(['L','D','D']):'L';if(H.pk[i]==='D'&&g.df[i])H.pk[i]=g.am[i]?'F':'L'}},
+ word(){const g=S.G;if(H.left>0){if(g.m==='s'){g.w=String(H.left--);g.real=0;phase('word',900)}else{H.left--;let w;do w=pick(DECOY);while(w===H.lw);H.lw=g.w=w;g.real=0;phase('word',rnd(1000,1500))}}else{g.w='발사!';g.real=1;phase('word',g.m==='s'?450:3500)}this.bots()},
+ act(q,a,x={}){const g=S.G,p=g.d.indexOf(q);if(p<0)return;
+  if(g.m==='s'){if(a==='pick'&&'LFD'.includes(x.c)&&['ready','word'].includes(g.p))H.pk[p]=x.c;return}
   if(a!=='shoot'||!['gap','word','hit'].includes(g.p))return;
   if(x.s==='real'&&x.t>=90){if(g.p==='hit'){if(!H.rg.some(r=>r[0]===p))H.rg.push([p,x.t])}else if(g.real){H.rg=[[p,x.t]];phase('hit',300)}}
   else if(g.p!=='hit'){g.sc[1-p]++;g.r={w:1-p,foul:1,t:0};phase('res',2400)}},
  time(){const g=S.G;
-  if(g.p==='ready'||(g.p==='word'&&!g.real)){g.w='';phase('gap',rnd(450,1300));this.bots()}
+  if(g.p==='vs')this.round();
+  else if(g.p==='won')this.match();
+  else if(g.m==='s'&&(g.p==='ready'||(g.p==='word'&&!g.real)))this.word();
+  else if(g.p==='ready'||(g.p==='word'&&!g.real)){g.w='';phase('gap',rnd(450,1300));this.bots()}
   else if(g.p==='gap')this.word();
   else if(g.p==='word'){if(g.m==='r')return this.round();
-   const c=[0,1].map(i=>{let k=H.pk[i]||'L';if(k==='F'&&!g.am[i])k='L';if(k==='D'&&g.df[i]>1)k='L';return k});let w=-1;
-   [0,1].forEach(i=>{if(c[i]==='F'){g.am[i]--;if(c[1-i]==='L')w=i}if(c[i]==='L')g.am[i]=Math.min(3,g.am[i]+1);g.df[i]=c[i]==='D'?g.df[i]+1:0});
+   const c=[0,1].map(i=>{let k=H.pk[i]||'L';if(k==='F'&&!g.am[i])k='L';if(k==='D'&&g.df[i])k='L';return k});let w=-1;
+   [0,1].forEach(i=>{if(c[i]==='F'){g.am[i]--;if(c[1-i]==='L')w=i}if(c[i]==='L')g.am[i]=Math.min(3,g.am[i]+1);g.df[i]=c[i]==='D'?1:0});
    if(w>=0){g.sc[w]++;g.am=[0,0];g.df=[0,0]}g.r={w,c:c.join('')};phase('res',2800)}
   else if(g.p==='hit'){const[w,t]=H.rg.sort((a,b)=>a[1]-b[1])[0];g.sc[w]++;g.r={w,t:Math.round(t),t2:H.rg[1]?Math.round(H.rg[1][1]):0};phase('res',2600)}
   else if(g.p==='res')this.round()},
- gone(i){S.G.sc[1-i]=3;finish(byScore())}};
+ gone(i){const g=S.G,s=g.d.indexOf(i);if(s<0||g.p==='won')return;g.sc[1-s]=3;this.won(1-s)}};
 
 /* ---------- 이의! 투표 (5초준다, 블리츠 공통) ---------- */
 function vote(by,who){const g=S.G;g.ob=by;g.v=S.P.map((p,i)=>i===who||!on(i)||(isBot(i)&&i!==by)?-1:i===by?0:null);phase('vote',5000);if(!g.v.includes(null))phase('vote',900)}
