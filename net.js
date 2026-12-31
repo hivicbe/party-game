@@ -9,13 +9,14 @@ const mk=name=>new Promise((ok,no)=>{const PS=new Map(),L=new Set();let mine={},
  const all=()=>[{peer,sameTab:true,isMe:true,kind:'viewer',presence:mine},...[...PS].filter(([,v])=>v.p).map(([k,v])=>({peer:k,sameTab:false,isMe:false,kind:'viewer',presence:v.p}))];
  const fire=()=>{if(live)for(const f of L)f({peers:all()})};
  const tx=(event,payload)=>{if(up&&live)ch.send({type:'broadcast',event,payload}).catch(()=>{})};
- const full=()=>{clearTimeout(tm);tm=null;tx('p',{i:peer,r:rev,p:mine})},soon=(ms=15)=>{if(!tm)tm=setTimeout(full,ms)};
- const ask=()=>{const n=Date.now();if(n-asked>700){asked=n;tx('q',{i:peer})}};
+ const full=()=>{clearTimeout(tm);tm=null;tx('p',{i:peer,r:rev,p:mine})},soon=(ms=big()&&mine.h?150:15)=>{if(!tm)tm=setTimeout(full,ms)};
+ const big=()=>PS.size>8,meta=()=>({i:peer,r:rev,u:mine.u,n:mine.n,d:mine.d,o:mine.h?1:0}),ask=to=>{const n=Date.now();if(n-asked>700){asked=n;tx('q',{i:peer,to})}};
  ch.on('broadcast',{event:'p'},({payload:d})=>{if(!d||typeof d.i!=='string'||!d.p||typeof d.p!=='object')return;const o=PS.get(d.i);if(o&&o.p&&d.r<o.r){o.t=Date.now();return}PS.set(d.i,{p:d.p,r:d.r,t:Date.now()});fire()})
- .on('broadcast',{event:'h'},({payload:d})=>{if(!d)return;const o=PS.get(d.i);if(o)o.t=Date.now();if(!o||o.r!==d.r)ask()})
- .on('broadcast',{event:'q'},()=>soon(Math.random()*120))
+ // 손님끼리는 이름 정도만 알면 되고, 전체 상태는 방장과만 맞춘다
+ .on('broadcast',{event:'h'},({payload:d})=>{if(!d||typeof d.i!=='string')return;const o=PS.get(d.i);if(o)o.t=Date.now();if(mine.h||d.o){if(!o||o.r!==d.r)ask(d.i)}else if(!o){PS.set(d.i,{p:{u:d.u,n:d.n,d:d.d},r:-1,t:Date.now()});fire()}else if(o.p.h){PS.set(d.i,{p:{u:d.u,n:d.n,d:d.d},r:-1,t:Date.now()});fire()}})
+ .on('broadcast',{event:'q'},({payload:d})=>{if(d&&d.to&&d.to!==peer)return;if(d&&d.to||mine.h||![...PS.values()].some(v=>v.p.h))soon(Math.random()*(mine.h?20:big()?900:120))})
  .on('broadcast',{event:'b'},({payload:d})=>{if(d&&PS.delete(d.i))fire()});
- const hb=setInterval(()=>{tx('h',{i:peer,r:rev});const n=Date.now();let c=false;if(up)for(const[k,v]of PS)if(n-v.t>13000){PS.delete(k);c=true}if(c)fire()},4000);
+ let tk=0;const hb=setInterval(()=>{if(!big()||tk++%2)tx('h',meta());const n=Date.now();let c=false;if(up)for(const[k,v]of PS)if(n-v.t>(big()?25000:13000)){PS.delete(k);c=true}if(c)fire()},4000);
  const seen=()=>{if(document.visibilityState==='visible'){for(const v of PS.values())v.t=Date.now();full();ask()}},bye=()=>tx('b',{i:peer});
  document.addEventListener('visibilitychange',seen);addEventListener('pagehide',bye);addEventListener('pageshow',seen);
  const api={peers:all,connected:()=>up,onPeers(f){L.add(f);setTimeout(fire);return()=>L.delete(f)},onConnection(f){f(up);return()=>{}},
@@ -34,12 +35,29 @@ const CAT=`과일|채소|국수 종류|떡볶이집 메뉴|중국집 메뉴|분�
 const CHO2='가수 가방 가위 가족 간식 감사 감자 거울 거미 건물 겨울 경찰 계단 고기 고래 고민 공부 공원 과자 광고 교실 구름 국수 군인 그림 기차 기름 김밥 나무 나비 날개 남자 낙타 냄비 노래 노을 농구 눈물 다리 단추 달력 담요 당근 대문 도시 도로 돈가스 동생 두부 등산 라면 라디오 로봇 리본 마늘 마음 만두 머리 메뉴 모자 모기 목욕 무지개 문어 물감 미소 미술 바다 바람 바지 박수 반지 발목 밤하늘 배추 버스 번개 벌레 베개 별명 병원 보물 복숭아 볼펜 부자 부엌 북극 비누 비밀 사과 사랑 사진 산책 상자 새우 생일 서울 선물 설탕 세수 소금 소풍 손님 수박 수영 숙제 시계 시장 식당 신발 실수 아침 안경 앵무새 야구 약속 양말 어깨 얼굴 여름 연필 영화 오리 온도 옥수수 우산 우유 운동 웃음 원숭이 음식 의자 이불 인형 일기 자두 자동차 장갑 저녁 전화 점심 접시 정원 제비 조개 주소 지갑 지도 지하철 직업 질문 참새 창문 책상 천사 청소 초대 축구 치마 치약 친구 침대 카드 커피 컴퓨터 코끼리 태양 택시 토끼 통장 트럭 파도 팔찌 편지 포도 풍선 피자 피부 하늘 학교 한복 해변 행복 호수 혼자 화분 화장 환자 휴지 희망'.split(' ').filter(w=>w.length===2);
 const CHO3='가로등 강아지 거북이 고구마 고등어 고양이 공룡알 기러기 나들이 나침반 냉장고 놀이터 다람쥐 도서관 독수리 돌고래 동물원 두더지 라디오 마법사 무지개 미용실 바구니 박물관 복숭아 비행기 사다리 사투리 선생님 세탁기 소나기 손가락 수영장 신호등 아버지 어머니 옥수수 우체국 운동화 원숭이 유치원 자동차 자전거 저금통 주전자 지우개 지하철 청바지 초콜릿 카메라 컴퓨터 코끼리 탕수육 텔레비전 파인애플 편의점 할머니 해바라기 호랑이 화장실 휴대폰'.split(' ').filter(w=>w.length===3);
 const chosung=w=>[...w].map(c=>{const n=c.charCodeAt(0)-44032;return n>=0&&n<11172?'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor(n/588)]:'?'}).join('');
+// 라이어 게임. "주제:단어들"
+const LIAR=`과일:사과,배,수박,참외,딸기,포도,복숭아,귤,바나나,망고,키위,체리
+동물:사자,호랑이,코끼리,기린,토끼,여우,곰,원숭이,펭귄,캥거루,하마,판다
+음식:김치찌개,된장찌개,비빔밥,불고기,삼겹살,냉면,칼국수,떡볶이,순대,김밥,갈비탕,잡채
+간식:붕어빵,호떡,와플,도넛,마카롱,아이스크림,팝콘,젤리,초콜릿,쿠키,케이크,츄러스
+직업:의사,간호사,경찰,소방관,선생님,요리사,가수,배우,기자,변호사,농부,조종사
+장소:학교,병원,도서관,영화관,놀이공원,수영장,편의점,공항,찜질방,노래방,백화점,시장
+탈것:버스,지하철,택시,비행기,배,자전거,오토바이,기차,헬리콥터,킥보드,트럭,열기구
+운동:축구,야구,농구,배구,탁구,배드민턴,수영,볼링,골프,태권도,스키,테니스
+집 안 물건:냉장고,세탁기,텔레비전,선풍기,에어컨,청소기,전자레인지,침대,소파,거울,시계,이불
+학용품과 도구:연필,지우개,가위,풀,자,볼펜,공책,색연필,스테이플러,테이프,계산기,필통
+입는 것:청바지,치마,코트,패딩,후드티,양말,장갑,목도리,모자,운동화,슬리퍼,넥타이
+나라:한국,일본,중국,미국,프랑스,이탈리아,스페인,영국,독일,브라질,이집트,호주
+악기:피아노,기타,바이올린,드럼,플루트,트럼펫,하프,첼로,장구,가야금,리코더,하모니카
+날과 때:설날,추석,크리스마스,생일,어린이날,결혼식,졸업식,소풍,여름휴가,첫눈,핼러윈,밸런타인데이
+바다 생물:상어,고래,문어,오징어,게,새우,거북이,해파리,불가사리,돌고래,조개,가오리
+마실 것:물,우유,콜라,사이다,커피,녹차,주스,코코아,식혜,맥주,소주,막걸리`.split('\n').map(l=>{const[n,w]=l.split(':');return{n,w:w.split(',')}});
 // 규칙. 방장 폰에서만 돈다. S가 모두에게 보이는 상태이고 H는 방장만 아는 값이다.
 const R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)],rnd=(a,b)=>a+Math.random()*(b-a);
 const shuf=a=>{a=[...a];for(let i=a.length;i-->1;){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const kind=c=>Math.floor((c.charCodeAt(0)-65)/5),num=c=>(c.charCodeAt(0)-65)%5+1;
 let S=null,H={};
-const RULE={flc:{min:2,max:8},sky:{min:2,max:8},five:{min:2,max:10},blitz:{min:3,max:6},cho:{min:2,max:10}};
+const RULE={flc:{min:2,max:8},sky:{min:2,max:8},five:{min:2,max:10},blitz:{min:3,max:6},cho:{min:2,max:10},liar:{min:3,max:10},mafia:{min:5,max:15},luck:{min:2,max:15}};
 function phase(p,ms){S.G.p=p;S.q++;S.d=Math.round(ms);H.dl=Date.now()+ms;H.bots=[];dirty()}
 function later(ms,f){const q=S.q;H.bots.push({at:Date.now()+ms,f:()=>S.q===q&&f()})}
 function finish(rank){S.ph='end';S.rank=rank;S.q++;H.dl=0;H.bots=[];dirty()}
@@ -188,6 +206,78 @@ G.cho={
   else this.turn()},
  gone(i){if(S.P.filter((p,j)=>on(j)).length<2)return finish(byScore());if(S.G.p==='vote')voted(i,{y:1})}};
 
+/* ---------- 라이어 게임 ---------- */
+// m: k 라이어가 자기가 라이어인 걸 앎, b 라이어도 모르고 다른 단어를 받음. c 주제, w 시민 단어, lw 라이어 단어, li 라이어
+const all1=(f)=>S.P.every((p,i)=>!on(i)||f(i)),half=n=>Math.floor(n/2)+1,live=()=>S.P.map((_,i)=>i).filter(on);
+const top1=(v,ok)=>{const c={};v.forEach(x=>{if(x!==null&&x>=0&&ok(x))c[x]=(c[x]||0)+1});const m=Math.max(0,...Object.values(c));return{m,L:Object.keys(c).filter(k=>c[k]===m).map(Number)}};
+G.liar={
+ start(){const n=S.P.length;S.G={m:S.o.liar||'k',sc:Array(n).fill(0),n:0,all:S.o.lr||3,ut:[]};this.deal()},
+ deal(){const g=S.G,L=live();if(g.n>=g.all||L.length<3)return finish(byScore());g.n++;let c;do c=R(LIAR.length);while(g.ut.includes(c));g.ut=[...g.ut,c].slice(-10);
+  const w=shuf(LIAR[c].w.map((_,i)=>i));Object.assign(g,{c,w:w[0],lw:w[1],op:shuf([w[0],...w.slice(2,7)]),li:pick(L),od:shuf(L),k:0,rd:S.P.map(()=>0),v:null,cd:null,sk:[],r:null});
+  phase('card',30000);S.P.forEach((p,i)=>p.b&&later(rnd(800,2500),()=>this.act(i,'rdy')))},
+ talk(){const g=S.G;while(g.k<g.od.length&&!on(g.od[g.k]))g.k++;if(g.k>=g.od.length){g.sk=[];phase('free',90000);S.P.forEach((p,i)=>p.b&&later(rnd(3000,6000),()=>this.act(i,'skip')));return}
+  phase('talk',30000);const i=g.od[g.k];if(isBot(i))later(1800,()=>this.act(i,'next'))},
+ vote(cd){const g=S.G;g.cd=cd;g.v=S.P.map(()=>null);phase('vote',25000);S.P.forEach((p,i)=>p.b&&later(rnd(1500,5000),()=>this.act(i,'tg',{i:pick(live().filter(j=>j!==i&&(!cd||cd.includes(j))))})))},
+ act(p,a,x={}){const g=S.G;if(!on(p))return;
+  if(a==='rdy'&&g.p==='card'){g.rd[p]=1;dirty();if(all1(i=>g.rd[i]))this.talk()}
+  if(a==='next'&&g.p==='talk'&&p===g.od[g.k]){g.k++;this.talk()}
+  if(a==='skip'&&g.p==='free'&&!g.sk.includes(p)){g.sk.push(p);dirty();if(g.sk.length>=half(live().length))this.vote(null)}
+  if(a==='tg'&&g.p==='vote'&&x.i!==p&&S.P[x.i]&&on(x.i)&&(!g.cd||g.cd.includes(x.i))){g.v[p]=x.i;dirty();if(all1(i=>g.v[i]!==null||(g.cd&&g.cd.length===1&&g.cd[0]===i)))H.dl=Math.min(H.dl,Date.now()+1500)}
+  if(a==='gs'&&g.p==='guess'&&p===g.li&&g.op.includes(x.i))this.end(x.i===g.w?'l':'c',x.i===g.w?'hit':'miss',x.i)},
+ end(win,why,gs=-1){const g=S.G;S.P.forEach((p,i)=>{if(win==='l'?i===g.li:i!==g.li&&on(i))g.sc[i]+=win==='l'?2:1});g.r={win,why,gs};phase('res',10000)},
+ time(){const g=S.G;
+  if(g.p==='card')this.talk();
+  else if(g.p==='talk'){g.k++;this.talk()}
+  else if(g.p==='free')this.vote(null);
+  else if(g.p==='vote'){const{L}=top1(g.v,on);if(L.length>1&&!g.cd)return this.vote(L);if(L.length!==1)return this.end('l','tie');if(L[0]!==g.li){g.x=L[0];return this.end('l','wrong')}
+   phase('guess',25000);if(isBot(g.li))later(3500,()=>this.act(g.li,'gs',{i:pick(g.op)}))}
+  else if(g.p==='guess')this.end('c','miss');
+  else this.deal()},
+ gone(i){const g=S.G;if(live().length<3)return finish(byScore());if(i===g.li&&g.p!=='res'){g.n--;this.deal()}else if(g.p==='talk'&&g.od[g.k]===i)this.talk()}};
+
+/* ---------- 마피아 ---------- */
+// ro: 직업(M 마피아, D 의사, P 경찰, C 시민), al: 살아 있음, a: 밤에 고른 사람, pk: 경찰이 알아낸 것 [누구, 마피아인지]
+const MAF=n=>n<7?1:n<11?2:3;
+G.mafia={
+ start(){const n=S.P.length,m=MAF(n);S.G={ro:shuf('M'.repeat(m)+'DP'+'C'.repeat(n-m-2)).join(''),al:Array(n).fill(1),dn:0,a:[],v:null,pk:[],ls:-1,rd:Array(n).fill(0),sk:[],x:-1,r:null};
+  phase('card',30000);S.P.forEach((p,i)=>p.b&&later(rnd(800,2500),()=>this.act(i,'rdy')))},
+ lv(){return S.G.al.map((a,i)=>a?i:-1).filter(i=>i>=0)},
+ act_(f){return this.lv().every(i=>!on(i)||f(i))},
+ check(){const g=S.G,L=this.lv(),m=L.filter(i=>g.ro[i]==='M').length;if(!m)this.end('c');else if(m>=L.length-m)this.end('m');else return false;return true},
+ end(w){const g=S.G,N={M:'마피아',D:'의사',P:'경찰',C:'시민'};S.wt=w==='c'?'시민 승리!':w==='m'?'마피아 승리!':'여기까지!';const s=i=>(g.ro[i]==='M')===(w==='m')?0:1;finish(S.P.map((_,i)=>[i,N[g.ro[i]]+(g.al[i]?'':' · 탈락')]).sort((a,b)=>s(a[0])-s(b[0])))},
+ over(){this.end('')},
+ night(){const g=S.G;g.dn++;g.a=S.P.map(()=>null);g.r=null;g.v=null;g.x=-1;phase('night',40000);const L=this.lv();
+  for(const i of L)if(isBot(i))later(rnd(2000,6000),()=>{const o=L.filter(j=>j!==i),r=g.ro[i];let t;
+   if(r==='M'){const q=L.map(j=>g.ro[j]==='M'?g.a[j]:null).find(z=>z!==null);t=q??pick(o.filter(j=>g.ro[j]!=='M'))}else if(r==='P')t=pick(o.filter(j=>!g.pk.some(k=>k[0]===j)))??pick(o);else if(r==='D')t=pick(L.filter(j=>j!==g.ls));else t=pick(o);this.act(i,'tg',{i:t})})},
+ vote(){const g=S.G;g.v=S.P.map(()=>null);phase('vote',25000);const L=this.lv();for(const i of L)if(isBot(i))later(rnd(2000,6000),()=>{const o=L.filter(j=>j!==i&&(g.ro[i]!=='M'||g.ro[j]!=='M')),k=g.ro[i]==='P'&&g.pk.find(z=>z[1]&&g.al[z[0]]);this.act(i,'tg',{i:k?k[0]:pick(o)})})},
+ act(p,a,x={}){const g=S.G,t=x.i;if(!on(p)||!g.al[p])return;
+  if(a==='rdy'&&g.p==='card'){g.rd[p]=1;dirty();if(all1(i=>g.rd[i]))this.night()}
+  if(a==='tg'&&g.p==='night'&&g.al[t]){const r=g.ro[p];if((t===p&&r!=='D')||(r==='M'&&g.ro[t]==='M')||(r==='D'&&t===g.ls)||(r==='P'&&g.a[p]!==null))return;g.a[p]=t;if(r==='P'&&!g.pk.some(k=>k[0]===t))g.pk.push([t,g.ro[t]==='M'?1:0]);dirty();if(this.act_(i=>g.a[i]!==null))H.dl=Math.min(H.dl,Date.now()+2500)}
+  if(a==='skip'&&g.p==='day'&&!g.sk.includes(p)){g.sk.push(p);dirty();if(g.sk.length>=half(this.lv().length))this.vote()}
+  if(a==='tg'&&g.p==='vote'&&(t===-2||(g.al[t]&&t!==p))){g.v[p]=t;dirty();if(this.act_(i=>g.v[i]!==null))H.dl=Math.min(H.dl,Date.now()+1500)}
+  if(a==='yn'&&g.p==='yn'&&p!==g.x){g.v[p]=x.y?1:0;dirty();if(this.act_(i=>i===g.x||g.v[i]!==null))H.dl=Math.min(H.dl,Date.now()+1500)}},
+ time(){const g=S.G,L=this.lv();
+  if(g.p==='card')this.night();
+  else if(g.p==='night'){const k=top1(g.a.map((t,i)=>g.al[i]&&g.ro[i]==='M'?t:null),i=>g.al[i]).L[0],d=L.find(i=>g.ro[i]==='D'),sv=d===undefined?null:g.a[d];g.ls=sv??-1;
+   if(k===undefined)g.r={d:-1};else if(k===sv)g.r={d:-1,s:1};else{g.al[k]=0;g.r={d:k}}phase('dawn',6000)}
+  else if(g.p==='dawn'){if(this.check())return;g.sk=[];phase('day',(S.o.mt||120)*1000);this.lv().forEach(i=>isBot(i)&&later(rnd(5000,9000),()=>this.act(i,'skip')))}
+  else if(g.p==='day')this.vote();
+  else if(g.p==='vote'){const{m,L:T}=top1(g.v,i=>g.al[i]),ab=g.v.filter(z=>z===-2).length;if(T.length!==1||m<=ab){g.r={x:-1};return phase('exec',4500)}g.x=T[0];phase('def',15000);if(isBot(g.x))H.dl=Date.now()+3000}
+  else if(g.p==='def'){g.v=S.P.map(()=>null);phase('yn',15000);for(const i of L)if(isBot(i)&&i!==g.x)later(rnd(1000,4000),()=>this.act(i,'yn',{y:g.ro[i]==='M'&&g.ro[g.x]==='M'?0:Math.random()<.65}))}
+  else if(g.p==='yn'){const y=g.v.filter(z=>z===1).length,n=g.v.filter(z=>z===0).length;if(y>n){g.al[g.x]=0;g.r={x:g.x,m:g.ro[g.x]==='M'?1:0,y,n}}else g.r={x:-1,y,n,f:g.x};phase('exec',6000)}
+  else if(g.p==='exec'){if(!this.check())this.night()}},
+ gone(i){const g=S.G;if(!g.al[i])return;g.al[i]=0;if(this.check())return;if(g.x===i&&(g.p==='def'||g.p==='yn')){g.r={x:-1};phase('exec',3000)}else dirty()}};
+
+/* ---------- 복불복 카드 ---------- */
+// cs: 카드 속(W 당첨, L 꽝), ow: 카드마다 고른 사람
+G.luck={
+ start(){const n=S.P.length,k=Math.min(S.o.ln||1,n-1),w=(S.o.lk||'w')==='w'?k:n-k;S.G={m:S.o.lk||'w',k,cs:shuf('W'.repeat(w)+'L'.repeat(n-w)).join(''),ow:Array(n).fill(null)};phase('pick',30000);S.P.forEach((p,i)=>p.b&&later(rnd(1200,5000),()=>this.act(i,'tg',{i:pick(this.free())})))},
+ free(){return S.G.ow.map((o,i)=>o===null?i:-1).filter(i=>i>=0)},
+ act(p,a,x={}){const g=S.G;if(a!=='tg'||g.p!=='pick'||g.ow[x.i]!==null)return;const b=g.ow.indexOf(p);if(b>=0)g.ow[b]=null;g.ow[x.i]=p;dirty();if(!this.free().length)H.dl=Math.min(H.dl,Date.now()+1200)},
+ time(){const g=S.G;if(g.p==='pick'){S.P.forEach((_,i)=>{if(!g.ow.includes(i))g.ow[pick(this.free())]=i});phase('drum',2600)}else if(g.p==='drum')phase('open',5000);else this.over()},
+ over(){const g=S.G;if(g.p==='pick')return finish(S.P.map((_,i)=>[i,'중단']));const f=c=>g.ow.filter((_,i)=>g.cs[i]===c),W=f('W'),L=f('L'),s=g.m==='w'?W:L,t=g.m==='w'?'당첨':'꽝';S.wt=s.length>2?`${s.length}명 ${t}!`:s.map(i=>S.P[i].n).join(', ')+` ${t}!`;finish([...s,...(g.m==='w'?L:W)].map(i=>[i,W.includes(i)?'당첨':'꽝']))},
+ gone(){}};
+
 function hostTick(){if(!S||S.ph!=='play')return;const now=Date.now();for(const b of[...H.bots])if(now>=b.at&&H.bots.includes(b)){H.bots.splice(H.bots.indexOf(b),1);b.f();if(S.ph!=='play')return}if(H.dl&&now>=H.dl)G[S.g].time()}
 // 접속. 나중에 다른 서버로 옮길 때는 이 파일의 room 부분만 바꾸면 된다.
 let root=null,room=null,netState='wait',me={u:'',n:''},host=false,hAt=0,acts=[],aK=0,seen={},lost={},noHost=0,dsp=false,code='',qAt=0,lastQ=-1,solo=false;
@@ -197,31 +287,33 @@ const cp=x=>JSON.parse(JSON.stringify(x));let dq=false;
 function dirty(){if(dq)return;dq=true;queueMicrotask(()=>{dq=false;if(!S)return;S.v++;mark();if(room&&host)room.presence({S:cp(S)}).catch(()=>{});announce();render()})}
 function mark(){if(S.q!==lastQ){lastQ=S.q;qAt=performance.now();self.fx&&fx()}}
 const el=()=>performance.now()-qAt;
-const fresh=()=>({v:0,q:0,d:0,ph:'lobby',g:'flc',o:{flc:'n',sky:'r',rd:3,cr:10},P:[],D:null,G:null});
+const fresh=()=>({v:0,q:0,d:0,ph:'lobby',g:'flc',o:{flc:'n',sky:'r',rd:3,cr:10,liar:'k',lr:3,mt:120,lk:'w',ln:1},P:[],D:null,G:null});
 let annK='';function announce(){if(!root||solo)return;const r=host&&room?{c:code,n:me.n,k:S.P.length,s:S.ph}:null,k=JSON.stringify(r);if(k!==annK){annK=k;root.presence({rm:r}).catch(()=>{})}}
 const ppl=()=>room?room.peers().filter(p=>p.kind==='viewer'&&p.presence&&typeof p.presence.u==='string'):[];
-function onPeers(){if(!room)return;const L=ppl(),hs=L.filter(p=>p.presence.h>0).sort((a,b)=>a.presence.h-b.presence.h)[0];
- if(host){if(hs&&!hs.sameTab&&hs.presence.h<hAt){host=false;room.presence({h:null,S:null});S=null;return onPeers()}
-  for(const p of L){const a=Array.isArray(p.presence.a)?p.presence.a:[];if(p.sameTab)continue;const s=seen[p.peer]||0;for(const[k,t,x]of a)if(k>s){seen[p.peer]=k;handle(p.presence.u,t,x||{})}}
+const ahead=(a,b)=>((b.presence.S&&b.presence.S.v)||0)-((a.presence.S&&a.presence.S.v)||0)||a.presence.h-b.presence.h;
+function onPeers(){if(!room)return;const L=ppl(),hs=L.filter(p=>p.presence.h>0).sort(ahead)[0];
+ if(host){if(hs&&!hs.sameTab){host=false;room.presence({h:null,S:null});S=null;return onPeers()}
+  for(const p of L){const a=Array.isArray(p.presence.a)?p.presence.a:[];if(p.sameTab)continue;if(seen[p.peer]===undefined){seen[p.peer]=Math.max(0,...a.map(z=>z[0]));continue}const s=seen[p.peer];for(const[k,t,x]of a)if(k>s){seen[p.peer]=k;handle(p.presence.u,t,x||{})}}
   roster(L)}
  else if(hs){noHost=0;const s=hs.presence.S;if(s&&s.P&&(!S||s.v!==S.v||S._h!==hs.peer)){S=cp(s);S._h=hs.peer;mark()}render()}
  else render()}
 function roster(L){let ch=false;const now=Date.now(),by=new Map(L.map(p=>[p.presence.u,p])),d=L.find(p=>p.presence.d);
  const D=d?d.presence.u:null;if(D!==S.D){S.D=D;ch=true;if(S.G&&S.g==='sky')S.G.nd=D?0:1}
- if(S.ph==='lobby'){const o=S.P.map(p=>p.i+p.n).join();S.P=S.P.filter(p=>p.b||(by.has(p.i)&&p.i!==D));for(const p of L){const q=p.presence;if(q.u===D)continue;const e=S.P.find(x=>x.i===q.u),n=String(q.n||'손님').slice(0,8);if(e)e.n=n;else if(S.P.length<10)S.P.push({i:q.u,n,c:S.P.length,b:0,x:0})}S.P.forEach((p,i)=>p.c=i);if(o!==S.P.map(p=>p.i+p.n).join())ch=true}
- else S.P.forEach((p,i)=>{if(p.b)return;if(by.has(p.i)){delete lost[p.i];if(p.x&&S.ph==='play'&&['five','blitz','cho'].includes(S.g)){p.x=0;ch=true}}else if(!p.x){lost[p.i]=lost[p.i]||now;if(now-lost[p.i]>9000){p.x=1;ch=true;if(S.ph==='play')G[S.g].gone(i)}}});
+ if(S.ph==='lobby'){const o=S.P.map(p=>p.i+p.n).join();S.P=S.P.filter(p=>p.b||(by.has(p.i)&&p.i!==D));for(const p of L){const q=p.presence;if(q.u===D)continue;const e=S.P.find(x=>x.i===q.u),n=String(q.n||'손님').slice(0,8);if(e)e.n=n;else if(S.P.length<15)S.P.push({i:q.u,n,c:S.P.length,b:0,x:0})}S.P.forEach((p,i)=>p.c=i);if(o!==S.P.map(p=>p.i+p.n).join())ch=true}
+ else S.P.forEach((p,i)=>{if(p.b)return;if(by.has(p.i)){delete lost[p.i];if(p.x&&S.ph==='play'&&['five','blitz','cho','liar','mafia','luck'].includes(S.g)){p.x=0;ch=true}}else if(!p.x){lost[p.i]=lost[p.i]||now;if(now-lost[p.i]>(S.g==='mafia'||S.g==='liar'?150000:9000)){p.x=1;ch=true;if(S.ph==='play')G[S.g].gone(i)}}});
  if(ch)dirty()}
 function handle(u,t,x){const i=S.P.findIndex(p=>p.i===u);if(S.ph==='play'&&i>=0&&!S.P[i].x&&typeof t==='string'&&x&&typeof x==='object')try{G[S.g].act(i,t,x)}catch(e){console.error(e)}}
 function send(t,x={}){if(host)return handle(me.u,t,x);if(!room)return;acts=[...acts,[++aK,t,x]].slice(-6);room.presence({a:acts}).catch(()=>{})}
-function takeHost(){host=true;hAt=Date.now();seen={};for(const p of ppl())seen[p.peer]=Math.max(0,...(p.presence.a||[]).map(a=>a[0]));S=S?cp(S):fresh();delete S._h;H={dl:Date.now()+1500,bots:[],pk:[],rg:[[0,999]],dk:null};room&&room.presence({h:hAt}).catch(()=>{});roster(ppl());dirty()}
+function takeHost(){host=true;hAt=Date.now();seen={};for(const p of ppl())seen[p.peer]=Math.max(0,...(p.presence.a||[]).map(a=>a[0]));S=S?cp(S):fresh();delete S._h;H={dl:Date.now()+Math.max(1500,(S.d||0)-el()),bots:[],pk:[],rg:[[0,999]],dk:null};room&&room.presence({h:hAt}).catch(()=>{});roster(ppl());dirty()}
 async function enter(c,make){if(!root){toast('아직 연결 중이에요. 잠깐만요.');return}
  try{const r=await root.join('party-'+c);room=r;code=c;solo=false;S=null;host=false;acts=[];aK=0;noHost=0;lastQ=-1;await r.presence({u:me.u,n:me.n,d:dsp?1:null});mem.set('sessionStorage','c',c);
   r.onPeers(onPeers,()=>{toast('방 연결이 끊겼어요.');leave()});if(make)takeHost();render()}
  catch(e){toast('방에 들어가지 못했어요. 다시 눌러 주세요.')}}
 function practice(){solo=true;host=true;room=null;S=fresh();H={bots:[]};S.P=[{i:me.u,n:me.n||'나',c:0,b:0,x:0}];addBot();addBot();render()}
-function addBot(){if(S.P.length>=8)return;const used=S.P.map(p=>p.n);S.P.push({i:'b'+Math.random(),n:['하늘봇','구름봇','바람봇','별봇','달봇','해봇','비봇','눈봇'].find(n=>!used.includes(n)),c:S.P.length,b:1,x:0});dirty()}
+function addBot(){if(S.P.length>=15)return;const used=S.P.map(p=>p.n);S.P.push({i:'b'+Math.random(),n:['하늘봇','구름봇','바람봇','별봇','달봇','해봇','비봇','눈봇','산봇','강봇','꽃봇','빵봇','돌봇','숲봇'].find(n=>!used.includes(n)),c:S.P.length,b:1,x:0});dirty()}
 function leave(){if(room){room.leave().catch(()=>{})}room=null;host=false;solo=false;S=null;dsp=false;document.body.classList.remove('dsp');mem.set('sessionStorage','c',null);if(root){annK='';root.presence({rm:null}).catch(()=>{})}render()}
-setInterval(()=>{if(host)hostTick();},50);
+// 폰이 잠들었다 깨면 그사이 다른 사람이 방장을 이어받았을 수 있으니, 일단 내려놓고 살펴본다
+let beat=Date.now();setInterval(()=>{const n=Date.now(),gap=n-beat;beat=n;if(!host)return;if(gap>6000&&room&&ppl().length>1){host=false;noHost=0;room.presence({h:null,S:null}).catch(()=>{});return}hostTick()},50);
 setInterval(()=>{if(!room)return;if(host){roster(ppl());return}
  const L=ppl();if(L.some(p=>p.presence.h>0)){noHost=0;return}if(!room.connected())return;if(++noHost<5)return;
  const c=L.filter(p=>!p.presence.d).sort((a,b)=>a.peer<b.peer?-1:1)[0]||L[0];if(c&&c.sameTab)takeHost()},900);
