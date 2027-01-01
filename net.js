@@ -206,8 +206,8 @@ G.cho={
   else this.turn()},
  gone(i){if(S.P.filter((p,j)=>on(j)).length<2)return finish(byScore());if(S.G.p==='vote')voted(i,{y:1})}};
 
-/* ---------- 라이어 게임 ---------- */
-// m: k 라이어가 자기가 라이어인 걸 앎, b 라이어도 모르고 다른 단어를 받음. c 주제, w 시민 단어, lw 라이어 단어, li 라이어
+/* ---------- 스파이를 찾아라 ---------- */
+// m: k 스파이가 자기가 스파이인 걸 앎, b 스파이도 모르고 다른 단어를 받음. c 주제, w 시민 단어, lw 스파이 단어, li 스파이
 const all1=(f)=>S.P.every((p,i)=>!on(i)||f(i)),half=n=>Math.floor(n/2)+1,live=()=>S.P.map((_,i)=>i).filter(on);
 const top1=(v,ok)=>{const c={};v.forEach(x=>{if(x!==null&&x>=0&&ok(x))c[x]=(c[x]||0)+1});const m=Math.max(0,...Object.values(c));return{m,L:Object.keys(c).filter(k=>c[k]===m).map(Number)}};
 G.liar={
@@ -236,7 +236,7 @@ G.liar={
  gone(i){const g=S.G;if(live().length<3)return finish(byScore());if(i===g.li&&g.p!=='res'){g.n--;this.deal()}else if(g.p==='talk'&&g.od[g.k]===i)this.talk()}};
 
 /* ---------- 마피아 ---------- */
-// ro: 직업(M 마피아, D 의사, P 경찰, C 시민), al: 살아 있음, a: 밤에 고른 사람, pk: 경찰이 알아낸 것 [누구, 마피아인지]
+// ro: 직업(M 스파이, D 구원자, P 천사장, C 성도), al: 살아 있음, a: 밤에 고른 사람, pk: 천사장이 알아낸 것 [누구, 스파이인지]
 const MAF=n=>n<7?1:n<11?2:3;
 G.mafia={
  start(){const n=S.P.length,m=MAF(n);S.G={ro:shuf('M'.repeat(m)+'DP'+'C'.repeat(n-m-2)).join(''),al:Array(n).fill(1),dn:0,a:[],v:null,pk:[],ls:-1,rd:Array(n).fill(0),sk:[],x:-1,r:null};
@@ -244,7 +244,7 @@ G.mafia={
  lv(){return S.G.al.map((a,i)=>a?i:-1).filter(i=>i>=0)},
  act_(f){return this.lv().every(i=>!on(i)||f(i))},
  check(){const g=S.G,L=this.lv(),m=L.filter(i=>g.ro[i]==='M').length;if(!m)this.end('c');else if(m>=L.length-m)this.end('m');else return false;return true},
- end(w){const g=S.G,N={M:'마피아',D:'의사',P:'경찰',C:'시민'};S.wt=w==='c'?'시민 승리!':w==='m'?'마피아 승리!':'여기까지!';const s=i=>(g.ro[i]==='M')===(w==='m')?0:1;finish(S.P.map((_,i)=>[i,N[g.ro[i]]+(g.al[i]?'':' · 탈락')]).sort((a,b)=>s(a[0])-s(b[0])))},
+ end(w){const g=S.G,N={M:'스파이',D:'구원자',P:'천사장',C:'성도'};S.wt=w==='c'?'성도 승리!':w==='m'?'스파이 승리!':'여기까지!';const s=i=>(g.ro[i]==='M')===(w==='m')?0:1;finish(S.P.map((_,i)=>[i,N[g.ro[i]]+(g.al[i]?'':' · 탈락')]).sort((a,b)=>s(a[0])-s(b[0])))},
  over(){this.end('')},
  night(){const g=S.G;g.dn++;g.a=S.P.map(()=>null);g.r=null;g.v=null;g.x=-1;phase('night',40000);const L=this.lv();
   for(const i of L)if(isBot(i))later(rnd(2000,6000),()=>{const o=L.filter(j=>j!==i),r=g.ro[i];let t;
