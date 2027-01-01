@@ -229,7 +229,8 @@ G.liar={
   if(g.p==='card')this.talk();
   else if(g.p==='talk'){g.k++;this.talk()}
   else if(g.p==='free')this.vote(null);
-  else if(g.p==='vote'){const{L}=top1(g.v,on);if(L.length>1&&!g.cd)return this.vote(L);if(L.length!==1)return this.end('l','tie');if(L[0]!==g.li){g.x=L[0];return this.end('l','wrong')}
+  else if(g.p==='vote')phase('tally',6500);
+  else if(g.p==='tally'){const{L}=top1(g.v,on);if(L.length>1&&!g.cd)return this.vote(L);if(L.length!==1)return this.end('l','tie');if(L[0]!==g.li){g.x=L[0];return this.end('l','wrong')}
    phase('guess',25000);if(isBot(g.li))later(3500,()=>this.act(g.li,'gs',{i:pick(g.op)}))}
   else if(g.p==='guess')this.end('c','miss');
   else this.deal()},
@@ -246,20 +247,34 @@ G.mafia={
  check(){const g=S.G,L=this.lv(),m=L.filter(i=>g.ro[i]==='M').length;if(!m)this.end('c');else if(m>=L.length-m)this.end('m');else return false;return true},
  end(w){const g=S.G,N={M:'스파이',D:'구원자',P:'천사장',C:'성도'};S.wt=w==='c'?'성도 승리!':w==='m'?'스파이 승리!':'여기까지!';const s=i=>(g.ro[i]==='M')===(w==='m')?0:1;finish(S.P.map((_,i)=>[i,N[g.ro[i]]+(g.al[i]?'':' · 탈락')]).sort((a,b)=>s(a[0])-s(b[0])))},
  over(){this.end('')},
- night(){const g=S.G;g.dn++;g.a=S.P.map(()=>null);g.r=null;g.v=null;g.x=-1;phase('night',40000);const L=this.lv();
-  for(const i of L)if(isBot(i))later(rnd(2000,6000),()=>{const o=L.filter(j=>j!==i),r=g.ro[i];let t;
-   if(r==='M'){const q=L.map(j=>g.ro[j]==='M'?g.a[j]:null).find(z=>z!==null);t=q??pick(o.filter(j=>g.ro[j]!=='M'))}else if(r==='P')t=pick(o.filter(j=>!g.pk.some(k=>k[0]===j)))??pick(o);else if(r==='D')t=pick(L.filter(j=>j!==g.ls));else t=pick(o);this.act(i,'tg',{i:t})})},
+ // 밤: dusk(해 질 녘) → nM 스파이 → nD 구원자 → nP 천사장 → dawn. 역할이 죽었어도 차례는 그대로 지나가서 티가 나지 않는다
+ night(){const g=S.G;g.dn++;g.a=S.P.map(()=>null);g.r=null;g.v=null;g.x=-1;g.cd=null;g.kt=-1;phase('dusk',5000)},
+ who(k){return this.lv().filter(i=>S.G.ro[i]===k&&on(i))},
+ step(k,ms){const g=S.G,A=this.who(k),n=Date.now();ms=ms||(S.o.nt||20)*1000;phase('n'+k,ms);H.t0=n;if(!A.length)H.dl=n+rnd(7000,Math.min(ms,13000));for(const i of A)if(isBot(i))later(rnd(2500,6000),()=>this.bot(i))},
+ bot(i){const g=S.G,L=this.lv(),o=L.filter(j=>j!==i),r=g.ro[i];let t;
+  if(r==='M')t=this.who('M').map(j=>g.a[j]).find(z=>z!==null)??pick(g.cd||o.filter(j=>g.ro[j]!=='M'));
+  else if(r==='P')t=pick(o.filter(j=>!g.pk.some(k=>k[0]===j)))??pick(o);else t=pick(L.filter(j=>j!==g.ls));
+  this.act(i,'tg',{i:t})},
  vote(){const g=S.G;g.v=S.P.map(()=>null);phase('vote',25000);const L=this.lv();for(const i of L)if(isBot(i))later(rnd(2000,6000),()=>{const o=L.filter(j=>j!==i&&(g.ro[i]!=='M'||g.ro[j]!=='M')),k=g.ro[i]==='P'&&g.pk.find(z=>z[1]&&g.al[z[0]]);this.act(i,'tg',{i:k?k[0]:pick(o)})})},
  act(p,a,x={}){const g=S.G,t=x.i;if(!on(p)||!g.al[p])return;
   if(a==='rdy'&&g.p==='card'){g.rd[p]=1;dirty();if(all1(i=>g.rd[i]))this.night()}
-  if(a==='tg'&&g.p==='night'&&g.al[t]){const r=g.ro[p];if((t===p&&r!=='D')||(r==='M'&&g.ro[t]==='M')||(r==='D'&&t===g.ls)||(r==='P'&&g.a[p]!==null))return;g.a[p]=t;if(r==='P'&&!g.pk.some(k=>k[0]===t))g.pk.push([t,g.ro[t]==='M'?1:0]);dirty();if(this.act_(i=>g.a[i]!==null))H.dl=Math.min(H.dl,Date.now()+2500)}
+  if(a==='tg'&&g.p==='n'+g.ro[p]&&g.al[t]){const r=g.ro[p];if((t===p&&r!=='D')||(r==='M'&&(g.ro[t]==='M'||(g.cd&&!g.cd.includes(t))))||(r==='D'&&t===g.ls)||(r==='P'&&g.a[p]!==null))return;g.a[p]=t;if(r==='P'&&!g.pk.some(k=>k[0]===t))g.pk.push([t,g.ro[t]==='M'?1:0]);dirty();
+   // 사람 스파이가 고르면 봇 스파이는 따라온다
+   if(r==='M'&&!isBot(p))for(const j of this.who('M'))if(isBot(j)&&g.a[j]!==t)later(1200,()=>{if(g.a[p]===t){g.a[j]=t;dirty();this.hurry()}});
+   this.hurry()}
   if(a==='skip'&&g.p==='day'&&!g.sk.includes(p)){g.sk.push(p);dirty();if(g.sk.length>=half(this.lv().length))this.vote()}
   if(a==='tg'&&g.p==='vote'&&(t===-2||(g.al[t]&&t!==p))){g.v[p]=t;dirty();if(this.act_(i=>g.v[i]!==null))H.dl=Math.min(H.dl,Date.now()+1500)}
   if(a==='yn'&&g.p==='yn'&&p!==g.x){g.v[p]=x.y?1:0;dirty();if(this.act_(i=>i===g.x||g.v[i]!==null))H.dl=Math.min(H.dl,Date.now()+1500)}},
+ // 모두 고르면(스파이는 의견까지 같으면) 남은 시간을 줄인다
+ hurry(){const g=S.G,A=this.who(g.p[1]);if(!A.length||A.some(i=>g.a[i]===null)||(g.p==='nM'&&new Set(A.map(i=>g.a[i])).size>1))return;H.dl=Math.min(H.dl,Math.max(Date.now()+2500,(H.t0||0)+7000))},
  time(){const g=S.G,L=this.lv();
   if(g.p==='card')this.night();
-  else if(g.p==='night'){const k=top1(g.a.map((t,i)=>g.al[i]&&g.ro[i]==='M'?t:null),i=>g.al[i]).L[0],d=L.find(i=>g.ro[i]==='D'),sv=d===undefined?null:g.a[d];g.ls=sv??-1;
-   if(k===undefined)g.r={d:-1};else if(k===sv)g.r={d:-1,s:1};else{g.al[k]=0;g.r={d:k}}phase('dawn',6000)}
+  else if(g.p==='dusk')this.step('M');
+  else if(g.p==='nM'){const T=top1(g.a.map((t,i)=>g.al[i]&&g.ro[i]==='M'?t:null),i=>g.al[i]).L;
+   if(T.length>1&&!g.cd){g.cd=T;g.a=g.a.map(()=>null);return this.step('M',12000)}g.kt=T.length?pick(T):-1;this.step('D')}
+  else if(g.p==='nD')this.step('P');
+  else if(g.p==='nP'){const k=g.kt,d=L.find(i=>g.ro[i]==='D'),sv=d===undefined?null:g.a[d];g.ls=sv??-1;
+   if(k<0)g.r={d:-1};else if(k===sv)g.r={d:-1,s:1};else{g.al[k]=0;g.r={d:k}}phase('dawn',8000)}
   else if(g.p==='dawn'){if(this.check())return;g.sk=[];phase('day',(S.o.mt||120)*1000);this.lv().forEach(i=>isBot(i)&&later(rnd(5000,9000),()=>this.act(i,'skip')))}
   else if(g.p==='day')this.vote();
   else if(g.p==='vote'){const{m,L:T}=top1(g.v,i=>g.al[i]),ab=g.v.filter(z=>z===-2).length;if(T.length!==1||m<=ab){g.r={x:-1};return phase('exec',4500)}g.x=T[0];phase('def',15000);if(isBot(g.x))H.dl=Date.now()+3000}
@@ -287,7 +302,7 @@ const cp=x=>JSON.parse(JSON.stringify(x));let dq=false;
 function dirty(){if(dq)return;dq=true;queueMicrotask(()=>{dq=false;if(!S)return;S.v++;mark();if(room&&host)room.presence({S:cp(S)}).catch(()=>{});announce();render()})}
 function mark(){if(S.q!==lastQ){lastQ=S.q;qAt=performance.now();self.fx&&fx()}}
 const el=()=>performance.now()-qAt;
-const fresh=()=>({v:0,q:0,d:0,ph:'lobby',g:'flc',o:{flc:'n',sky:'r',rd:3,cr:10,liar:'k',lr:3,mt:120,lk:'w',ln:1},P:[],D:null,G:null});
+const fresh=()=>({v:0,q:0,d:0,ph:'lobby',g:'flc',o:{flc:'n',sky:'r',rd:3,cr:10,liar:'k',lr:3,mt:120,nt:20,lk:'w',ln:1},P:[],D:null,G:null});
 let annK='';function announce(){if(!root||solo)return;const r=host&&room?{c:code,n:me.n,k:S.P.length,s:S.ph}:null,k=JSON.stringify(r);if(k!==annK){annK=k;root.presence({rm:r}).catch(()=>{})}}
 const ppl=()=>room?room.peers().filter(p=>p.kind==='viewer'&&p.presence&&typeof p.presence.u==='string'):[];
 const ahead=(a,b)=>((b.presence.S&&b.presence.S.v)||0)-((a.presence.S&&a.presence.S.v)||0)||a.presence.h-b.presence.h;

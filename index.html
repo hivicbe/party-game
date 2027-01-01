@@ -79,11 +79,15 @@ input{-webkit-user-select:text;user-select:text;background:#fff;color:var(--ink)
 @media(max-height:640px){.lg button{height:104px}}
 /* 라이어, 마피아 */
 .liar{background:#ff8a1f;color:#2b1200}.liar button{background:#2b1200;color:#fff}.liar button.s{background:#0000001f;color:inherit}.liar .tap{background:#2b1200!important}
-.nt{background:#14151f;color:#fff}.nt .tap,.nt button:not(.s,.pk){background:#d7263d;color:#fff}.nt .wh button:not(.on){background:#ffffff1c}
-.dy{background:#ffcf70;color:#2a1a08}.dy button{background:#2a1a08;color:#fff}.dy button.s{background:#0000001f;color:inherit}.dy .wh .on,.liar .wh .on{background:#d7263d;outline:4px solid #fff}
+.nt,.dy{position:relative;overflow:hidden}.nt .v,.dy .v{position:relative;z-index:1}.scn{position:absolute;left:0;bottom:0;width:100%;height:150px;opacity:.5}.bigs .scn{opacity:1;height:210px}.sts{position:absolute;inset:0 0 auto;width:100%;height:300px;opacity:.7}
+.orb{width:150px;margin:24px auto 0;flex:none}.orb.up{animation:rise 1.6s ease-out both}@keyframes rise{0%{transform:translateY(260px)}}.bigs .q{flex:none!important}.late{animation:lt .5s 2.4s both}@keyframes lt{0%{opacity:0;transform:translateY(14px)}}
+.stp{display:flex;gap:6px;justify-content:center}.stp i{font-style:normal;font-weight:700;font-size:14px;padding:5px 12px;border-radius:20px;background:#ffffff1f;opacity:.6}.stp .on{background:#ffeeb0;color:#14151f;opacity:1}
+.tr{display:grid;gap:5px}.tr p{display:flex;gap:8px;align-items:center;margin:0;padding:7px 12px;border-radius:10px;background:#0b0d1acc;color:#fff;font-size:15px}.tr span{flex:1;font-size:14px}.tr em{font-style:normal;font-weight:700}.tr .M{background:#b3192e}.tr .D em{color:#8de3a9}.tr .P em{color:#9fd0ff}.tr .out b{text-decoration:line-through;opacity:.6}
+.nt{background:linear-gradient(#0b0e20,#27305a);color:#fff}.nt .tap,.nt button:not(.s,.pk){background:#d7263d;color:#fff}.nt .wh button:not(.on){background:#3a4370}
+.dy{background:linear-gradient(#8fd3f7,#ffe7b0);color:#2a1a08}.dy button{background:#2a1a08;color:#fff}.dy button.s{background:#0000001f;color:inherit}.dy .wh .on,.liar .wh .on{background:#d7263d;outline:4px solid #fff}
 .q h1{word-break:keep-all}.wh{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wh button{min-height:54px;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pk{position:relative;min-height:64px;touch-action:none;-webkit-touch-callout:none;flex:none}.pk.bigk{min-height:210px;font-size:20px}.pk .se{display:none;font-size:26px}.pk .se small{display:block;font-size:15px;font-weight:600}.pk.on .cv{display:none}.pk.on .se{display:block}.pk.on,.pk.on:active{background:#fff!important;color:#14151f!important;transform:none}.pk.bigk .se{font-size:40px}
-.v.sc>*{flex-shrink:0}.v.sc>.q{flex:1 0 auto}
+.pk.wd{min-height:54px}.pk.wd.on{padding:8px}.tl{display:grid;gap:6px}.tl p{display:flex;gap:10px;margin:0;padding:9px 12px;border-radius:12px;background:#fff6}.tl b{flex:none}.tl span{flex:1;text-align:right}.v.sc>*{flex-shrink:0}.v.sc>.q{flex:1 0 auto}
 /* 블리츠 */
 .blz{background:#f0476a;color:#fff}.blz .seats{align-content:start}
 .bc{background:var(--paper);color:#2a1118;border-radius:12px;padding:7px 5px;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:15px;font-weight:700;line-height:1.15;word-break:keep-all}.bc svg{height:42px;width:42px}
